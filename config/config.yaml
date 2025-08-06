@@ -1,0 +1,199 @@
+# CANSLIM Jarvis 10x System Configuration
+# Professional-grade, AI-powered stock scanning system for Indian markets
+
+# System Configuration
+system:
+  name: "CANSLIM Jarvis 10x"
+  version: "1.0.0"
+  timezone: "Asia/Kolkata"
+  market_open_time: "09:15"
+  market_close_time: "15:30"
+  scan_time: "08:45"  # Run scanner before market opens
+  eod_analysis_time: "16:00"
+
+# Trading Parameters
+trading:
+  risk_per_trade: 0.02  # 2% risk per trade
+  capital: 1000000  # Total capital in INR
+  max_positions: 20  # Maximum concurrent positions
+  pyramid_percentage: 0.25  # 25% of original position for pyramiding
+  pyramid_trigger: 0.025  # Add pyramid at 2.5% gain
+  stop_loss_percentage: 0.075  # 7.5% stop loss
+  profit_target: 0.25  # 25% profit target
+  max_holding_period: 56  # 8 weeks maximum holding
+
+# CANSLIM Criteria
+canslim:
+  # C - Current Earnings
+  min_eps_growth: 0.25  # 25% minimum EPS growth
+  quarters_to_check: 2  # Last 2 quarters trending up
+  
+  # A - Annual Earnings
+  min_annual_eps_cagr: 0.25  # 25% annual EPS CAGR
+  years_to_check: 3  # Last 3 years
+  
+  # N - New (price near 52-week high)
+  new_high_threshold: 0.15  # Within 15% of 52-week high
+  
+  # S - Supply/Demand
+  volume_threshold: 1.4  # 40% above 50-day average volume
+  min_volume: 100000  # Minimum daily volume
+  
+  # L - Leader or Laggard
+  min_relative_strength: 80  # RS > 80
+  
+  # I - Institutional Sponsorship
+  min_institutional_holding: 0.05  # 5% minimum institutional holding
+  
+  # M - Market Direction
+  distribution_day_threshold: 5  # Max distribution days allowed
+
+# Data Sources Configuration
+data_sources:
+  # Primary sources
+  primary:
+    price_data: "kite_api"
+    fundamentals: "screener_in"
+    volume_data: "kite_api"
+    news: "nse_announcements"
+  
+  # Fallback hierarchy
+  fallbacks:
+    price_data: ["nse_api", "yahoo_api", "chartink"]
+    fundamentals: ["nse_api", "yahoo_api", "manual_csv"]
+    volume_data: ["nse_api", "chartink", "yahoo_api"]
+    news: ["moneycontrol", "tradingview", "economic_times"]
+
+# API Rate Limits (requests per minute)
+rate_limits:
+  kite_api: 3000
+  nse_api: 60
+  yahoo_api: 2000
+  screener_in: 100
+  chatgpt_api: 60
+  perplexity_api: 60
+
+# AI Configuration
+ai:
+  openai:
+    model: "gpt-4.1"
+    max_tokens: 4000
+    temperature: 0.3
+  
+  perplexity:
+    model: "llama-3.1-sonar-huge-128k-online"
+    max_tokens: 2000
+  
+  # Analysis types
+  analysis_types:
+    - "news_analysis"
+    - "pattern_matching"
+    - "sector_analysis"
+    - "market_trend"
+    - "alert_narrative"
+
+# Alert Configuration
+alerts:
+  telegram:
+    enabled: true
+    group_alerts: true
+    max_alerts_per_message: 5
+  
+  whatsapp:
+    enabled: false  # Optional
+    business_api: true
+  
+  email:
+    enabled: true  # Fallback
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    batch_alerts: true
+
+# Database Configuration
+database:
+  type: "postgresql"  # or "sqlite" for development
+  host: "localhost"
+  port: 5432
+  name: "jarvis_canslim"
+  pool_size: 10
+  
+  # Tables to maintain
+  tables:
+    - "stocks"
+    - "price_data"
+    - "fundamentals"
+    - "alerts"
+    - "trades"
+    - "market_data"
+    - "ai_analysis"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  max_file_size: "10MB"
+  backup_count: 5
+  
+  loggers:
+    - "system"
+    - "data_fetch"
+    - "canslim"
+    - "alerts"
+    - "ai_analyst"
+    - "errors"
+
+# Caching Configuration
+caching:
+  enabled: true
+  ttl: 300  # 5 minutes default TTL
+  max_size: 1000  # Maximum cache entries
+  
+  # Cache specific settings
+  price_data_ttl: 60  # 1 minute for price data
+  fundamentals_ttl: 3600  # 1 hour for fundamentals
+  news_ttl: 900  # 15 minutes for news
+
+# Monitoring & Health Checks
+monitoring:
+  health_check_interval: 300  # 5 minutes
+  alert_on_failure: true
+  max_consecutive_failures: 3
+  
+  metrics:
+    - "data_fetch_success_rate"
+    - "alert_delivery_rate"
+    - "canslim_scan_time"
+    - "ai_analysis_time"
+
+# Scheduler Configuration
+scheduler:
+  timezone: "Asia/Kolkata"
+  max_workers: 4
+  
+  jobs:
+    daily_scan:
+      time: "08:45"
+      enabled: true
+      retry_count: 3
+    
+    eod_analysis:
+      time: "16:00"
+      enabled: true
+      retry_count: 2
+    
+    token_refresh:
+      time: "00:00"
+      enabled: true
+      retry_count: 5
+
+# Performance Optimization
+performance:
+  parallel_processing: true
+  max_workers: 8
+  batch_size: 100
+  connection_timeout: 30
+  read_timeout: 60
+  
+  # Memory management
+  max_memory_usage: "2GB"
+  gc_threshold: 0.8

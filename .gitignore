@@ -1,0 +1,7 @@
+# .gitignore
+config/credentials.env
+__pycache__/
+*.pyc
+.env
+logs/
+data/
